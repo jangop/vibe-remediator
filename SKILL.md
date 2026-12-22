@@ -48,6 +48,7 @@ Then **pause and ask the user**: which phase do they want to tackle first, and h
 - Do the same for outbound data — responses, database writes, external API calls.
 - Replace `as MyType`, `cast()`, and `dict()` unpacking with parsed types.
 - Update or remove `Any` / `dict[str, Any]` / `Record<string, unknown>` annotations once schemas are in place.
+- Never bridge a schema/type mismatch with `as unknown as T`, `cast()`, `@ts-ignore`, or `# type: ignore`. Expand the schema until the inferred type matches the downstream signature. If that is out of scope, leave the route un-migrated and document the exception.
 
 ### Phase 3 — Build the safety net
 
