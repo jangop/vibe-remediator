@@ -27,7 +27,7 @@ Map the blast radius before touching anything. Produce a written audit, share it
 
 Walk the [anti-pattern checklist](#anti-patterns-detection-signals) below. For each, record:
 
-- **Present?** (yes / no / partial)
+- **Present?** (yes / no / partial / N/A)
 - **Severity** (blocker / high / medium / low) — based on user-facing impact, not aesthetic
 - **Blast radius** (a few files / a module / cross-cutting) — drives the remediation strategy
 - **Concrete examples** — quote 1-3 specific file paths or symbols so the user can verify
@@ -72,6 +72,8 @@ Tools: `pytest` + `httpx`/`TestClient` for Python APIs; `vitest`/`playwright`/`s
 ## Anti-patterns: detection signals
 
 When triaging, look for these patterns. The longer-form failure modes (7, 9, 12, 14, 15) are detailed in [Notable failure modes](#notable-failure-modes) below the table.
+
+A row whose precondition the project lacks is N/A: #12 without users, #14 without webhooks, #10 without an async runtime, the UX layer of #7 without a UI. Common in CLIs, libraries, and pipelines. Say why in one line and do not invent findings to fill the table.
 
 | # | Anti-pattern | Detection signal |
 |---|---|---|
