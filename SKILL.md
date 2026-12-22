@@ -27,10 +27,12 @@ Map the blast radius before touching anything. Produce a written audit, share it
 
 Walk the [anti-pattern checklist](#anti-patterns-detection-signals) below. For each, record:
 
-- **Present?** (yes / no / partial)
+- **Present?** (yes / no / partial / N/A)
 - **Severity** (blocker / high / medium / low) — based on user-facing impact, not aesthetic
 - **Blast radius** (a few files / a module / cross-cutting) — drives the remediation strategy
 - **Concrete examples** — quote 1-3 specific file paths or symbols so the user can verify
+
+Before a finding enters the plan, check whether the current state is deliberate: ADRs, dev docs, PR review threads (`gh pr list --state all --search`), "why" comments near the code. If it is, drop the finding or list it as a documented decision for the user to confirm; a stale record may no longer hold.
 
 End the triage with a **prioritized remediation plan**:
 
@@ -48,12 +50,15 @@ Then **pause and ask the user**: which phase do they want to tackle first, and h
 - Do the same for outbound data — responses, database writes, external API calls.
 - Replace `as MyType`, `cast()`, and `dict()` unpacking with parsed types.
 - Update or remove `Any` / `dict[str, Any]` / `Record<string, unknown>` annotations once schemas are in place.
+- Never bridge a schema/type mismatch with `as unknown as T`, `cast()`, `@ts-ignore`, or `# type: ignore`. Expand the schema until the inferred type matches the downstream signature. If that is out of scope, leave the route un-migrated and document the exception.
 
 ### Phase 3 — Build the safety net
 
 Add black-box integration tests against the *current* behavior (even the buggy parts — you're locking in observable behavior, not correctness). Test through the public interface: HTTP, CLI, or message bus. Avoid mocking internal code; mocks lock in the structure you're trying to change.
 
 Tools: `pytest` + `httpx`/`TestClient` for Python APIs; `vitest`/`playwright`/`supertest` for JS; record-replay (`vcr.py`, `nock`, MSW) for third-party calls.
+
+If a browser runner's bundled browser will not install on the host (e.g. unsupported OS), try a system-installed browser before abandoning the phase.
 
 ### Phase 4 — Structural cleanup
 
@@ -73,13 +78,15 @@ Tools: `pytest` + `httpx`/`TestClient` for Python APIs; `vitest`/`playwright`/`s
 
 When triaging, look for these patterns. The longer-form failure modes (7, 9, 12, 14, 15) are detailed in [Notable failure modes](#notable-failure-modes) below the table.
 
+A row whose precondition the project lacks is N/A: #12 without users, #14 without webhooks, #10 without an async runtime, the UX layer of #7 without a UI. Common in CLIs, libraries, and pipelines. Say why in one line and do not invent findings to fill the table.
+
 | # | Anti-pattern | Detection signal |
 |---|---|---|
 | 1 | **Prompt drift** | Compare 2-3 sibling modules — same data model, error strategy, naming? |
 | 2 | **God components** | Files >500 lines, or `useEffect` + JSX + handlers + types in one file. |
 | 3 | **Type illusion** | Grep `Any`, `dict[str, Any]`, `: any`, `Record<string, unknown>`, `as` casts, `# type: ignore`, `@ts-ignore`. |
 | 4 | **Happy-path obsession** | Missing `try`/`except` around I/O, no HTTP timeouts, no handling of `None`/empty lists. |
-| 5 | **Database query chaos** | ORM calls inside loops, missing `.select_related` / `JOIN`s, missing indexes, `SELECT *`. |
+| 5 | **Database query chaos** | ORM/SQL calls reachable from a loop, also through service or DAL layers: run `trace_path(direction="inbound")` on functions that query (`.execute`, `.query`, `session.scalars`) and check callers for loops or comprehensions; grep if there is no graph. Also: missing `.select_related` / `JOIN`s, missing indexes, `SELECT *`. |
 | 6 | **Hallucinated/bloated deps** | Cross-reference each dep in `package.json` / `pyproject.toml`; look for deprecated, archived, or stdlib-overlapping packages. |
 | 7 | **Silent failures end-to-end** | See [below](#7-silent-failures-end-to-end). |
 | 8 | **State mutation spaghetti** | Global mutable stores, prop drilling >3 levels, `useEffect` chains, implicit subscriptions. |

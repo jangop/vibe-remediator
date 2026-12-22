@@ -175,3 +175,7 @@ const users = await fetchUsersWithPosts();  // server-side, one query
 ```
 
 When a single round-trip isn't possible, batch with the DataLoader pattern on the server.
+
+## 9. Browser tests when the bundled browser won't install
+
+If `playwright install` fails on the host OS, point Playwright at an installed browser in `playwright.config.ts`: `use: { channel: "chrome" }` for Google Chrome, or `use: { launchOptions: { executablePath: "/usr/bin/chromium" } }` for a distro Chromium (adjust the path).
