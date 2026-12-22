@@ -81,7 +81,7 @@ A row whose precondition the project lacks is N/A: #12 without users, #14 withou
 | 2 | **God components** | Files >500 lines, or `useEffect` + JSX + handlers + types in one file. |
 | 3 | **Type illusion** | Grep `Any`, `dict[str, Any]`, `: any`, `Record<string, unknown>`, `as` casts, `# type: ignore`, `@ts-ignore`. |
 | 4 | **Happy-path obsession** | Missing `try`/`except` around I/O, no HTTP timeouts, no handling of `None`/empty lists. |
-| 5 | **Database query chaos** | ORM calls inside loops, missing `.select_related` / `JOIN`s, missing indexes, `SELECT *`. |
+| 5 | **Database query chaos** | ORM/SQL calls reachable from a loop, also through service or DAL layers: run `trace_path(direction="inbound")` on functions that query (`.execute`, `.query`, `session.scalars`) and check callers for loops or comprehensions; grep if there is no graph. Also: missing `.select_related` / `JOIN`s, missing indexes, `SELECT *`. |
 | 6 | **Hallucinated/bloated deps** | Cross-reference each dep in `package.json` / `pyproject.toml`; look for deprecated, archived, or stdlib-overlapping packages. |
 | 7 | **Silent failures end-to-end** | See [below](#7-silent-failures-end-to-end). |
 | 8 | **State mutation spaghetti** | Global mutable stores, prop drilling >3 levels, `useEffect` chains, implicit subscriptions. |
