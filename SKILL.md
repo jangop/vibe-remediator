@@ -32,6 +32,8 @@ Walk the [anti-pattern checklist](#anti-patterns-detection-signals) below. For e
 - **Blast radius** (a few files / a module / cross-cutting) — drives the remediation strategy
 - **Concrete examples** — quote 1-3 specific file paths or symbols so the user can verify
 
+Before a finding enters the plan, check whether the current state is deliberate: ADRs, dev docs, PR review threads (`gh pr list --state all --search`), "why" comments near the code. If it is, drop the finding or list it as a documented decision for the user to confirm; a stale record may no longer hold.
+
 End the triage with a **prioritized remediation plan**:
 
 1. Group findings into 3-5 phases (boundaries → safety net → structural → polish)
