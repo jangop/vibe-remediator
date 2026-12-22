@@ -56,6 +56,8 @@ Add black-box integration tests against the *current* behavior (even the buggy p
 
 Tools: `pytest` + `httpx`/`TestClient` for Python APIs; `vitest`/`playwright`/`supertest` for JS; record-replay (`vcr.py`, `nock`, MSW) for third-party calls.
 
+If a browser runner's bundled browser will not install on the host (e.g. unsupported OS), try a system-installed browser before abandoning the phase.
+
 ### Phase 4 — Structural cleanup
 
 - **Isolate the database.** Create a Data Access Layer (DAL) / Repository. Force all queries through it. This is where N+1 patterns become visible and fixable.
